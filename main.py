@@ -92,9 +92,10 @@ def battle(player, enemy):
             enemy.health -= max(0, damage)
             print_slow(f"{player.name} attacks {enemy.name} and deals {max(0, damage)} damage!")
 
-            enemy_damage = enemy.attack - player.defense
-            player.health -= max(0, enemy_damage)
-            print_slow(f"{enemy.name} counterattacks and deals {max(0, enemy_damage)} damage to {player.name}!")
+            if enemy.health > 0:
+                enemy_damage = enemy.attack - player.defense
+                player.health -= max(0, enemy_damage)
+                print_slow(f"{enemy.name} counterattacks and deals {max(0, enemy_damage)} damage to {player.name}!")
 
         elif choice == "2":
             print_slow(f"{player.name} defends and reduces incoming damage.")
@@ -199,8 +200,15 @@ def main():
         choice = input("Choose an option: ")
 
         if choice == "1":
-            enemy = random.choice(enemies)
-            print(f"Chosen Enemy: {enemy.__dir__}")
+            enemy_template = random.choice(enemies)
+            enemy = Enemy(
+                name=enemy_template.name,
+                health=enemy_template.health,
+                attack=enemy_template.attack,
+                defense=enemy_template.defense,
+                coins=enemy_template.coins,
+            )
+            print(f"Chosen Enemy: {enemy.name}")
             battle(player, enemy)
 
         elif choice == "2":
