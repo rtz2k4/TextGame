@@ -1,2 +1,51 @@
-# TextGame
-A simple, basic, but at the same time interesting text game.
+# Text RPG
+
+A small, turn-based role-playing game played in the terminal. Fight monsters, earn coins and experience, buy upgrades, and use items from your inventory.
+
+## Requirements
+
+- Python 3
+- No third-party packages are required
+
+## Run the game
+
+Open a terminal in the project directory and run:
+
+```bash
+python main.py
+```
+
+On Windows, you can also use:
+
+```powershell
+py main.py
+```
+
+Keep `main.py`, `enemies.json`, and `battle_items.json` together, and run the command from the project directory.
+
+## Gameplay
+
+You start at level 1 with 50 health, 12 attack, 5 defense, and 50 coins. Choose an option from the main menu:
+
+1. **Battle:** Fight an enemy to earn 20 experience, coins, and a chance to find an item.
+2. **Visit Shop:** Buy healing, attack, or defense upgrades with coins.
+3. **Inventory / Use Item:** Use a suitable item or view its effect.
+4. **Quit:** Exit the game.
+
+During battle, choose **Attack**, **Defend**, or **Use an item**. Using an item takes your turn, so the enemy may attack afterward. Temporary combat effects last until that battle ends. Healing Herbs and Scrolls of Wisdom can also be used outside battle; combat buffs must be used during a battle.
+
+## Enemy progression
+
+Enemies are selected from the tiers available at your current level:
+
+- **Easy:** available from level 1
+- **Medium:** available from level 2
+- **Hard:** available from level 4
+
+Winning battles grants experience. Leveling up increases maximum health, attack, and defense.
+
+## Project files
+
+- `main.py`: game logic, combat, shop, inventory, and progression.
+- `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
+- `battle_items.json`: item descriptions, effects, values, and drop probabilities.
