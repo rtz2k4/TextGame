@@ -29,12 +29,14 @@ class Player:
 
 
 class Enemy:
-    def __init__(self, name, health, attack, defense, coins):
+    def __init__(self, name, health, attack, defense, coins, tier, min_level):
         self.name = name
         self.health = health
         self.attack = attack
         self.defense = defense
         self.coins = coins
+        self.tier = tier
+        self.min_level = min_level
 
 class Item:
     def __init__(self, name, description, rarity, probability, effect, value):
@@ -258,7 +260,7 @@ def main():
     items = load_items('battle_items.json')
 
     player_name = input("Enter your name: ")
-    player = Player(name=player_name, level=1, experience=0, max_health=50, attack=100, defense=5, coins=50)
+    player = Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
 
     while player.health > 0:
         player.display_stats()
@@ -269,15 +271,18 @@ def main():
         choice = input("Choose an option: ")
 
         if choice == "1":
-            enemy_template = random.choice(enemies)
+            available_enemies = [enemy for enemy in enemies if enemy.min_level <= player.level]
+            enemy_template = random.choice(available_enemies)
             enemy = Enemy(
                 name=enemy_template.name,
                 health=enemy_template.health,
                 attack=enemy_template.attack,
                 defense=enemy_template.defense,
                 coins=enemy_template.coins,
+                tier=enemy_template.tier,
+                min_level=enemy_template.min_level,
             )
-            print(f"Chosen Enemy: {enemy.name}")
+            print(f"Chosen Enemy: {enemy.name} ({enemy.tier})")
             battle(player, enemy, items)
 
         elif choice == "2":
