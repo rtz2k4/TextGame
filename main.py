@@ -37,25 +37,31 @@ class Enemy:
         self.coins = coins
 
 class Item:
-
-    def __init__(self, name, description, rarity, probability):
+    def __init__(self, name, description, rarity, probability, effect, value):
         self.name = name
         self.description = description
         self.rarity = rarity
         self.probability = probability
+        self.effect = effect
+        self.value = value
 
 class Inventory:
     def __init__(self):
         self.items = [] 
+
     def add_item(self, item):
         self.items.append(item)
+
+    def remove_item(self, index):
+        return self.items.pop(index)
+
     def display_inventory(self):
         if not self.items:
             print_slow("Your inventory is empty.")
         else:
             print_slow("\n----Inventory----")
-            for item in self.items:
-                print(f"{item.name}:{item.description}")
+            for index, item in enumerate(self.items, start=1):
+                print(f"{index}. {item.name}: {item.description}")
             print("------------------------")
 
 
@@ -76,8 +82,69 @@ def print_slow(str):
         time.sleep(0.05)
     print()
 
-def battle(player, enemy):
+def use_item(player, battle_effects=None):
+    if not player.inventory.items:
+        print_slow("Your inventory is empty.")
+        return False
+
+    player.inventory.display_inventory()
+    choice = input("Choose an item to use (0 to cancel): ")
+    if choice == "0":
+        return False
+
+    try:
+        item_index = int(choice) - 1
+        if item_index < 0 or item_index >= len(player.inventory.items):
+            raise IndexError
+        item = player.inventory.items[item_index]
+    except (ValueError, IndexError):
+        print_slow("Invalid item choice.")
+        return False
+
+    if item.effect == "heal":
+        restored_health = min(item.value, player.max_health - player.health)
+        if restored_health <= 0:
+            print_slow("Your health is already full. The item was not used.")
+            return False
+        player.health += restored_health
+        print_slow(f"You used {item.name} and restored {restored_health} health.")
+    elif item.effect == "experience":
+        player.experience += item.value
+        print_slow(f"You used {item.name} and gained {item.value} experience.")
+        check_level_up(player)
+    elif battle_effects is None:
+        print_slow(f"{item.name} can only be used during a battle.")
+        return False
+    elif item.effect == "attack_boost":
+        battle_effects["attack_bonus"] += item.value
+        print_slow(f"You used {item.name}. Your attack is increased by {item.value} for this battle.")
+    elif item.effect == "damage_reduction":
+        battle_effects["damage_reduction"] += item.value
+        print_slow(f"You used {item.name}. Incoming damage is reduced by {item.value} for this battle.")
+    elif item.effect == "bonus_coins":
+        battle_effects["bonus_coins"] += item.value
+        print_slow(f"You used {item.name}. You will earn {item.value} extra coins if you win.")
+    else:
+        print_slow(f"{item.name} has an unknown effect and was not used.")
+        return False
+
+    player.inventory.remove_item(item_index)
+    return True
+
+
+def enemy_attack(player, enemy, battle_effects, defending=False):
+    damage = max(0, enemy.attack - player.defense - battle_effects["damage_reduction"])
+    if defending:
+        damage //= 2
+        print_slow(f"{enemy.name} attacks, but {player.name} defends and takes only {damage} damage.")
+    else:
+        print_slow(f"{enemy.name} attacks and deals {damage} damage to {player.name}!")
+    player.health -= damage
+
+
+def battle(player, enemy, items):
     print_slow(f"A wild {enemy.name} appears!")
+    battle_effects = {"attack_bonus": 0, "damage_reduction": 0, "bonus_coins": 0}
 
     while player.health > 0 and enemy.health > 0:
         print(f"\n{player.name}'s HP: {player.health}")
@@ -85,24 +152,23 @@ def battle(player, enemy):
 
         print("1. Attack")
         print("2. Defend")
+        print("3. Use an item")
         choice = input("Choose your action: ")
 
         if choice == "1":
-            damage = player.attack - enemy.defense
+            damage = player.attack + battle_effects["attack_bonus"] - enemy.defense
             enemy.health -= max(0, damage)
             print_slow(f"{player.name} attacks {enemy.name} and deals {max(0, damage)} damage!")
 
             if enemy.health > 0:
-                enemy_damage = enemy.attack - player.defense
-                player.health -= max(0, enemy_damage)
-                print_slow(f"{enemy.name} counterattacks and deals {max(0, enemy_damage)} damage to {player.name}!")
+                enemy_attack(player, enemy, battle_effects)
 
         elif choice == "2":
-            print_slow(f"{player.name} defends and reduces incoming damage.")
+            enemy_attack(player, enemy, battle_effects, defending=True)
 
-            enemy_damage = (enemy.attack - player.defense) // 2
-            player.health -= max(0, enemy_damage)
-            print_slow(f"{enemy.name} attacks, but {player.name} defends and takes only {max(0, enemy_damage)} damage.")
+        elif choice == "3":
+            if use_item(player, battle_effects) and enemy.health > 0:
+                enemy_attack(player, enemy, battle_effects)
 
         else:
             print_slow("Invalid choice! Try again.")
@@ -111,19 +177,15 @@ def battle(player, enemy):
         print_slow(f"\n{player.name} has been defeated. Game over.")
     else:
         player.experience += 20
-        player.coins += enemy.coins
-        print_slow(f"\nCongratulations! You defeated {enemy.name} and gained 20 experience and {enemy.coins} coins.")
-        
+        coins_earned = enemy.coins + battle_effects["bonus_coins"]
+        player.coins += coins_earned
+        print_slow(f"\nCongratulations! You defeated {enemy.name} and gained 20 experience and {coins_earned} coins.")
 
-        won_item = win_item(load_items('battle_items.json'))
-        if won_item: 
+        won_item = win_item(items)
+        if won_item:
             player.inventory.add_item(won_item)
-            print_slow(f"You also a {won_item.rarity} item: {won_item.name} - {won_item.description}")
+            print_slow(f"You also found a {won_item.rarity} item: {won_item.name} - {won_item.description}")
 
-
-        
-        
-        
         check_level_up(player)
 
 def check_level_up(player):
@@ -176,11 +238,17 @@ def visit_shop(player):
 
 def win_item(items):
     rand_num = random.random()
+    cumulative_probability = 0
 
     for item in items:
-        if rand_num < item.probability:
+        cumulative_probability += item.probability
+        if rand_num < cumulative_probability:
             return item
     return None
+
+
+def visit_inventory(player):
+    use_item(player)
 
 
 def main():
@@ -196,7 +264,8 @@ def main():
         player.display_stats()
         print("\n1. Battle")
         print("2. Visit Shop")
-        print("3. Quit")
+        print("3. Inventory / Use Item")
+        print("4. Quit")
         choice = input("Choose an option: ")
 
         if choice == "1":
@@ -209,12 +278,15 @@ def main():
                 coins=enemy_template.coins,
             )
             print(f"Chosen Enemy: {enemy.name}")
-            battle(player, enemy)
+            battle(player, enemy, items)
 
         elif choice == "2":
             visit_shop(player)
 
         elif choice == "3":
+            visit_inventory(player)
+
+        elif choice == "4":
             print_slow("Thanks for playing! Goodbye.")
             break
 
