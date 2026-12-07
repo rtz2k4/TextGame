@@ -178,10 +178,12 @@ def battle(player, enemy, items):
     if player.health <= 0:
         print_slow(f"\n{player.name} has been defeated. Game over.")
     else:
-        player.experience += 20
+        xp_by_tier = {"Easy": 20, "Medium": 35, "Hard": 60}
+        xp_earned = xp_by_tier.get(enemy.tier, 20) 
+        player.experience += xp_earned
         coins_earned = enemy.coins + battle_effects["bonus_coins"]
         player.coins += coins_earned
-        print_slow(f"\nCongratulations! You defeated {enemy.name} and gained 20 experience and {coins_earned} coins.")
+        print_slow(f"\nCongratulations! You defeated {enemy.name} and gained {xp_earned} experience and {coins_earned} coins.")
 
         won_item = win_item(items)
         if won_item:
