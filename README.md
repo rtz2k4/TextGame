@@ -48,12 +48,15 @@ Winning battles grants experience. Leveling up increases maximum health, attack,
 ## Project files
 
 - `main.py`: entry point with the start menu and main game loop.
-- `player.py`: the `Player` class, leveling, and stats display.
+- `ui.py`: all printing and keyboard input (menus, battle screen, shop, inventory).
+- `player.py`: the `Player` class and leveling.
 - `enemy.py`: the `Enemy` class, enemy loading, and enemy selection by level.
 - `items.py`: `Item` and `Inventory`, item loading, item effects, and item drops.
-- `battle.py`: combat turns and battle rewards.
+- `battle.py`: the `Battle` class with combat turns and rewards.
 - `shop.py`: shop items and buying.
 - `save.py`: saving and loading the game.
-- `utils.py`: shared helpers (`print_slow`, JSON loading).
+- `utils.py`: JSON loading.
+
+Game logic modules never print or read input: they change the game state and return the messages to show. Only `ui.py` and `main.py` talk to the player.
 - `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
 - `battle_items.json`: item descriptions, effects, values, and drop probabilities.

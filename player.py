@@ -1,5 +1,4 @@
 from items import Inventory
-from utils import print_slow
 
 XP_PER_LEVEL = 100
 
@@ -29,31 +28,28 @@ class Player:
         self.health += restored
         return restored
 
+    def xp_to_next_level(self):
+        return self.level * XP_PER_LEVEL
+
     def gain_experience(self, amount):
+        """Add experience and return how many levels were gained."""
         self.experience += amount
-        self.check_level_up()
+        return self.check_level_up()
 
     def check_level_up(self):
+        """Apply every level up the player has earned and return how many there were."""
         levels_gained = 0
-        while self.experience >= self.level * XP_PER_LEVEL:
+        while self.experience >= self.xp_to_next_level():
             self.level += 1
             self.max_health += LEVEL_UP_HEALTH
             self.attack += LEVEL_UP_ATTACK
             self.defense += LEVEL_UP_DEFENSE
             self.health = self.max_health
             levels_gained += 1
-        if levels_gained:
-            print_slow(
-                f"\nLevel Up! {self.name} gained {levels_gained} level(s) "
-                f"and is now level {self.level}."
-            )
+        return levels_gained
 
-    def display_stats(self):
-        print(f"\n----- {self.name}'s Stats -----")
-        print(f"Level: {self.level}")
-        print(f"Experience: {self.experience}/{self.level * XP_PER_LEVEL}")
-        print(f"Health: {self.health}/{self.max_health}")
-        print(f"Attack: {self.attack}")
-        print(f"Defense: {self.defense}")
-        print(f"Coins: {self.coins}")
-        print("-----------------------------")
+    def level_up_messages(self, levels_gained):
+        if not levels_gained:
+            return []
+        return [f"\nLevel Up! {self.name} gained {levels_gained} level(s) "
+                f"and is now level {self.level}."]

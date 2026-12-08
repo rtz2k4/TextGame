@@ -1,10 +1,26 @@
-from battle import battle
 from enemy import load_enemies, pick_enemy
-from items import load_items, use_item
+from items import load_items
 from player import Player
-from save import SAVE_FILE, load_game, save_game
-from shop import visit_shop
-from utils import print_slow
+from save import SAVE_FILE, SaveError, load_game, save_game
+from ui import inventory_menu, print_slow, run_battle, show_stats, visit_shop
+
+
+def start_menu():
+    """Ask for a new game or a saved one until we have a player."""
+    while True:
+        print("\n1. New Game")
+        print("2. Load Game")
+        choice = input("Choose an option: ")
+        if choice == "1":
+            player_name = input("Enter your name: ")
+            return Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
+        if choice == "2":
+            try:
+                return load_game()
+            except SaveError as error:
+                print_slow(f"Could not load save game: {error}")
+        else:
+            print_slow("Invalid choice! Try again.")
 
 
 def main():
@@ -13,21 +29,10 @@ def main():
     enemies = load_enemies('enemies.json')
     items = load_items('battle_items.json')
 
-    player = None
-    while player is None:
-        print("\n1. New Game")
-        print("2. Load Game")
-        choice = input("Choose an option: ")
-        if choice == "1":
-            player_name = input("Enter your name: ")
-            player = Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
-        elif choice == "2":
-            player = load_game()
-        else:
-            print_slow("Invalid choice! Try again.")
+    player = start_menu()
 
     while player.is_alive():
-        player.display_stats()
+        show_stats(player)
         print("\n1. Battle")
         print("2. Visit Shop")
         print("3. Inventory / Use Item")
@@ -38,13 +43,13 @@ def main():
         if choice == "1":
             enemy = pick_enemy(enemies, player)
             print(f"Chosen Enemy: {enemy.name} ({enemy.tier})")
-            battle(player, enemy, items)
+            run_battle(player, enemy, items)
 
         elif choice == "2":
             visit_shop(player)
 
         elif choice == "3":
-            use_item(player)
+            inventory_menu(player)
 
         elif choice == "4":
             try:

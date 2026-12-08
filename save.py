@@ -2,9 +2,12 @@ import json
 
 from items import Item
 from player import Player
-from utils import print_slow
 
 SAVE_FILE = "savegame.json"
+
+
+class SaveError(Exception):
+    """Raised when a save file cannot be read or is invalid."""
 
 
 def save_game(player, filename=SAVE_FILE):
@@ -24,6 +27,7 @@ def save_game(player, filename=SAVE_FILE):
 
 
 def load_game(filename=SAVE_FILE):
+    """Load a player from filename. Raise SaveError if that fails."""
     try:
         with open(filename, "r", encoding="utf-8") as file:
             data = json.load(file)
@@ -48,5 +52,4 @@ def load_game(filename=SAVE_FILE):
             raise ValueError("Invalid save data")
         return player
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
-        print_slow(f"Could not load save game: {error}")
-        return None
+        raise SaveError(error) from error

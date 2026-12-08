@@ -1,6 +1,6 @@
 import random
 
-from utils import load_json, print_slow
+from utils import load_json
 
 # Items that only work in battle: effect -> (battle_effects key, message)
 BATTLE_ONLY_EFFECTS = {
@@ -30,71 +30,41 @@ class Inventory:
     def remove_item(self, index):
         return self.items.pop(index)
 
-    def display_inventory(self):
-        if not self.items:
-            print_slow("Your inventory is empty.")
-        else:
-            print_slow("\n----Inventory----")
-            for index, item in enumerate(self.items, start=1):
-                print(f"{index}. {item.name}: {item.description}")
-            print("------------------------")
-
 
 def load_items(filename):
     return [Item(**item_data) for item_data in load_json(filename)]
 
 
 def apply_item(player, item, battle_effects):
-    """Apply an item's effect. Return True if the item was used up."""
+    """Apply an item's effect. Return (used_up, messages)."""
     if item.effect == "heal":
         restored_health = player.heal(item.value)
         if restored_health <= 0:
-            print_slow("Your health is already full. The item was not used.")
-            return False
-        print_slow(f"You used {item.name} and restored {restored_health} health.")
-        return True
+            return False, ["Your health is already full. The item was not used."]
+        return True, [f"You used {item.name} and restored {restored_health} health."]
 
     if item.effect == "experience":
-        print_slow(f"You used {item.name} and gained {item.value} experience.")
-        player.gain_experience(item.value)
-        return True
+        levels_gained = player.gain_experience(item.value)
+        messages = [f"You used {item.name} and gained {item.value} experience."]
+        return True, messages + player.level_up_messages(levels_gained)
 
     if battle_effects is None:
-        print_slow(f"{item.name} can only be used during a battle.")
-        return False
+        return False, [f"{item.name} can only be used during a battle."]
 
     if item.effect in BATTLE_ONLY_EFFECTS:
         effect_key, message = BATTLE_ONLY_EFFECTS[item.effect]
         battle_effects[effect_key] += item.value
-        print_slow(f"You used {item.name}. " + message.format(value=item.value))
-        return True
+        return True, [f"You used {item.name}. " + message.format(value=item.value)]
 
-    print_slow(f"{item.name} has an unknown effect and was not used.")
-    return False
+    return False, [f"{item.name} has an unknown effect and was not used."]
 
 
-def use_item(player, battle_effects=None):
-    """Let the player pick an item. Return True if an item was used."""
-    if not player.inventory.items:
-        print_slow("Your inventory is empty.")
-        return False
-
-    player.inventory.display_inventory()
-    choice = input("Choose an item to use (0 to cancel): ")
-    if choice == "0":
-        return False
-
-    count = len(player.inventory.items)
-    if not (choice.isdigit() and 1 <= int(choice) <= count):
-        print_slow("Invalid item choice.")
-        return False
-
-    item_index = int(choice) - 1
-    if not apply_item(player, player.inventory.items[item_index], battle_effects):
-        return False
-
-    player.inventory.remove_item(item_index)
-    return True
+def use_inventory_item(player, index, battle_effects=None):
+    """Use the item at index; remove it if it was used up. Return (used_up, messages)."""
+    used, messages = apply_item(player, player.inventory.items[index], battle_effects)
+    if used:
+        player.inventory.remove_item(index)
+    return used, messages
 
 
 def win_item(items):

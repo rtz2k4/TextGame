@@ -1,67 +1,62 @@
-from items import use_item, win_item
-from utils import print_slow
+from items import use_inventory_item, win_item
 
 
-def enemy_attack(player, enemy, battle_effects, defending=False):
-    damage = max(0, enemy.attack - player.defense - battle_effects["damage_reduction"])
-    if defending:
-        damage //= 2
-        print_slow(f"{enemy.name} attacks, but {player.name} defends and takes only {damage} damage.")
-    else:
-        print_slow(f"{enemy.name} attacks and deals {damage} damage to {player.name}!")
-    player.health -= damage
+class Battle:
+    """One fight between the player and an enemy. Each action returns the messages to show."""
 
+    def __init__(self, player, enemy, items):
+        self.player = player
+        self.enemy = enemy
+        self.items = items
+        self.effects = {"attack_bonus": 0, "damage_reduction": 0, "bonus_coins": 0}
 
-def player_attack(player, enemy, battle_effects):
-    damage = max(0, player.attack + battle_effects["attack_bonus"] - enemy.defense)
-    enemy.health -= damage
-    print_slow(f"{player.name} attacks {enemy.name} and deals {damage} damage!")
+    def is_over(self):
+        return not (self.player.is_alive() and self.enemy.is_alive())
 
+    def attack(self):
+        damage = max(0, self.player.attack + self.effects["attack_bonus"] - self.enemy.defense)
+        self.enemy.health -= damage
+        messages = [f"{self.player.name} attacks {self.enemy.name} and deals {damage} damage!"]
+        return messages + self.enemy_turn()
 
-def reward_player(player, enemy, items, battle_effects):
-    xp_earned = enemy.xp_reward()
-    coins_earned = enemy.coins + battle_effects["bonus_coins"]
-    player.experience += xp_earned
-    player.coins += coins_earned
-    print_slow(f"\nCongratulations! You defeated {enemy.name} and gained {xp_earned} experience and {coins_earned} coins.")
+    def defend(self):
+        return self.enemy_turn(defending=True)
 
-    won_item = win_item(items)
-    if won_item:
-        player.inventory.add_item(won_item)
-        print_slow(f"You also found a {won_item.rarity} item: {won_item.name} - {won_item.description}")
+    def use_item(self, index):
+        used, messages = use_inventory_item(self.player, index, self.effects)
+        if used:
+            messages += self.enemy_turn()
+        return messages
 
-    player.check_level_up()
-
-
-def battle(player, enemy, items):
-    print_slow(f"A wild {enemy.name} appears!")
-    battle_effects = {"attack_bonus": 0, "damage_reduction": 0, "bonus_coins": 0}
-
-    while player.is_alive() and enemy.is_alive():
-        print(f"\n{player.name}'s HP: {player.health}")
-        print(f"{enemy.name}'s HP: {enemy.health}\n")
-
-        print("1. Attack")
-        print("2. Defend")
-        print("3. Use an item")
-        choice = input("Choose your action: ")
-
-        if choice == "1":
-            player_attack(player, enemy, battle_effects)
-            if enemy.is_alive():
-                enemy_attack(player, enemy, battle_effects)
-
-        elif choice == "2":
-            enemy_attack(player, enemy, battle_effects, defending=True)
-
-        elif choice == "3":
-            if use_item(player, battle_effects) and enemy.is_alive():
-                enemy_attack(player, enemy, battle_effects)
-
+    def enemy_turn(self, defending=False):
+        if not self.enemy.is_alive():
+            return []
+        damage = max(0, self.enemy.attack - self.player.defense - self.effects["damage_reduction"])
+        if defending:
+            damage //= 2
+            message = (f"{self.enemy.name} attacks, but {self.player.name} defends "
+                       f"and takes only {damage} damage.")
         else:
-            print_slow("Invalid choice! Try again.")
+            message = f"{self.enemy.name} attacks and deals {damage} damage to {self.player.name}!"
+        self.player.health -= damage
+        return [message]
 
-    if player.is_alive():
-        reward_player(player, enemy, items, battle_effects)
-    else:
-        print_slow(f"\n{player.name} has been defeated. Game over.")
+    def finish(self):
+        """Hand out rewards (or end the game) once the battle is over."""
+        if not self.player.is_alive():
+            return [f"\n{self.player.name} has been defeated. Game over."]
+
+        xp_earned = self.enemy.xp_reward()
+        coins_earned = self.enemy.coins + self.effects["bonus_coins"]
+        self.player.coins += coins_earned
+        messages = [f"\nCongratulations! You defeated {self.enemy.name} and gained "
+                    f"{xp_earned} experience and {coins_earned} coins."]
+
+        won_item = win_item(self.items)
+        if won_item:
+            self.player.inventory.add_item(won_item)
+            messages.append(f"You also found a {won_item.rarity} item: "
+                            f"{won_item.name} - {won_item.description}")
+
+        levels_gained = self.player.gain_experience(xp_earned)
+        return messages + self.player.level_up_messages(levels_gained)
