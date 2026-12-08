@@ -56,13 +56,19 @@ class Player:
         self.check_level_up()
 
     def check_level_up(self):
-        if self.experience >= self.level * XP_PER_LEVEL:
+        levels_gained = 0
+        while self.experience >= self.level * XP_PER_LEVEL:
             self.level += 1
             self.max_health += LEVEL_UP_HEALTH
             self.attack += LEVEL_UP_ATTACK
             self.defense += LEVEL_UP_DEFENSE
             self.health = self.max_health
-            print_slow(f"\nLevel Up! {self.name} is now level {self.level}.")
+            levels_gained += 1
+        if levels_gained:
+            print_slow(
+                f"\nLevel Up! {self.name} gained {levels_gained} level(s) "
+                f"and is now level {self.level}."
+            )
 
     def display_stats(self):
         print(f"\n----- {self.name}'s Stats -----")
@@ -195,6 +201,7 @@ def use_item(player, battle_effects=None):
 
     player.inventory.remove_item(item_index)
     return True
+
 
 
 def win_item(items):
