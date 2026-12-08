@@ -25,12 +25,13 @@ Keep `main.py`, `enemies.json`, and `battle_items.json` together, and run the co
 
 ## Gameplay
 
-You start at level 1 with 50 health, 12 attack, 5 defense, and 50 coins. Choose an option from the main menu:
+At startup, choose **New Game** or **Load Game**. A new player starts at level 1 with 50 health, 12 attack, 5 defense, and 50 coins. From the main menu:
 
 1. **Battle:** Fight an enemy to earn 20 experience, coins, and a chance to find an item.
 2. **Visit Shop:** Buy healing, attack, or defense upgrades with coins.
 3. **Inventory / Use Item:** Use a suitable item or view its effect.
-4. **Quit:** Exit the game.
+4. **Save Game:** Save your current progress to `savegame.json` in the project directory.
+5. **Quit:** Exit the game. Save before quitting to keep your progress.
 
 During battle, choose **Attack**, **Defend**, or **Use an item**. Using an item takes your turn, so the enemy may attack afterward. Temporary combat effects last until that battle ends. Healing Herbs and Scrolls of Wisdom can also be used outside battle; combat buffs must be used during a battle.
 

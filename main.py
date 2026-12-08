@@ -30,6 +30,8 @@ BATTLE_ONLY_EFFECTS = {
 }
 
 
+SAVE_FILE = "savegame.json"
+
 class Player:
     def __init__(self, name, level, experience, max_health, attack, defense, coins):
         self.name = name
@@ -147,6 +149,51 @@ def load_enemies(filename):
 
 def load_items(filename):
     return [Item(**item_data) for item_data in load_json(filename)]
+
+
+def save_game(player, filename=SAVE_FILE):
+    save_data = {
+        "name": player.name,
+        "level": player.level,
+        "experience": player.experience,
+        "max_health": player.max_health,
+        "health": player.health,
+        "attack": player.attack,
+        "defense": player.defense,
+        "coins": player.coins,
+        "inventory": [item.__dict__ for item in player.inventory.items],
+    }
+    with open(filename, "w", encoding="utf-8") as file:
+        json.dump(save_data, file, indent=2)
+
+
+def load_game(filename=SAVE_FILE):
+    try:
+        with open(filename, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+        player = Player(
+            name=data["name"],
+            level=data["level"],
+            experience=data["experience"],
+            max_health=data["max_health"],
+            attack=data["attack"],
+            defense=data["defense"],
+            coins=data["coins"],
+        )
+        player.health = data["health"]
+        player.inventory.items = [Item(**item) for item in data["inventory"]]
+        if (not isinstance(player.name, str) or not player.name.strip()
+                or any(type(value) is not int or value < 0 for value in (
+                    player.level, player.experience, player.max_health,
+                    player.health, player.attack, player.defense, player.coins
+                )) or player.level < 1 or player.max_health < 1
+                or player.health > player.max_health):
+            raise ValueError("Invalid save data")
+        return player
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        print_slow(f"Could not load save game: {error}")
+        return None
 
 
 # ----- Items -----
@@ -332,15 +379,26 @@ def main():
     enemies = load_enemies('enemies.json')
     items = load_items('battle_items.json')
 
-    player_name = input("Enter your name: ")
-    player = Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
+    player = None
+    while player is None:
+        print("\n1. New Game")
+        print("2. Load Game")
+        choice = input("Choose an option: ")
+        if choice == "1":
+            player_name = input("Enter your name: ")
+            player = Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
+        elif choice == "2":
+            player = load_game()
+        else:
+            print_slow("Invalid choice! Try again.")
 
     while player.is_alive():
         player.display_stats()
         print("\n1. Battle")
         print("2. Visit Shop")
         print("3. Inventory / Use Item")
-        print("4. Quit")
+        print("4. Save Game")
+        print("5. Quit")
         choice = input("Choose an option: ")
 
         if choice == "1":
@@ -355,6 +413,13 @@ def main():
             use_item(player)
 
         elif choice == "4":
+            try:
+                save_game(player)
+                print_slow(f"Game saved to {SAVE_FILE}.")
+            except OSError as error:
+                print_slow(f"Could not save game: {error}")
+
+        elif choice == "5":
             print_slow("Thanks for playing! Goodbye.")
             break
 
