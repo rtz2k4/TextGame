@@ -21,7 +21,7 @@ On Windows, you can also use:
 py main.py
 ```
 
-Keep `main.py`, `enemies.json`, and `battle_items.json` together, and run the command from the project directory.
+Keep all `.py` files, `enemies.json`, and `battle_items.json` together, and run the command from the project directory.
 
 ## Gameplay
 
@@ -47,6 +47,13 @@ Winning battles grants experience. Leveling up increases maximum health, attack,
 
 ## Project files
 
-- `main.py`: game logic, combat, shop, inventory, and progression.
+- `main.py`: entry point with the start menu and main game loop.
+- `player.py`: the `Player` class, leveling, and stats display.
+- `enemy.py`: the `Enemy` class, enemy loading, and enemy selection by level.
+- `items.py`: `Item` and `Inventory`, item loading, item effects, and item drops.
+- `battle.py`: combat turns and battle rewards.
+- `shop.py`: shop items and buying.
+- `save.py`: saving and loading the game.
+- `utils.py`: shared helpers (`print_slow`, JSON loading).
 - `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
 - `battle_items.json`: item descriptions, effects, values, and drop probabilities.
