@@ -1,0 +1,20 @@
+{
+  "name": "da",
+  "level": 1,
+  "experience": 20,
+  "max_health": 50,
+  "health": 32,
+  "attack": 12,
+  "defense": 5,
+  "coins": 64,
+  "inventory": [
+    {
+      "name": "Scroll of Wisdom",
+      "description": "Gain 20 experience points",
+      "rarity": "Epic",
+      "probability": 0.1,
+      "effect": "experience",
+      "value": 20
+    }
+  ]
+}

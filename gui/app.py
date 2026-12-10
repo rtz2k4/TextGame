@@ -31,6 +31,9 @@ class App:
         self.clock = pygame.time.Clock()
         self.scene = None
         self.running = False
+        # Game data shared by all scenes, loaded once by main_gui.py
+        self.enemies = []
+        self.items = []
 
     def change_scene(self, scene):
         self.scene = scene

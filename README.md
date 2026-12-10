@@ -69,8 +69,11 @@ Winning battles grants experience. Leveling up increases maximum health, attack,
 - `utils.py`: JSON loading.
 - `main_gui.py`: entry point for the graphical version.
 - `gui/app.py`: the pygame window, the main loop, and the `Scene` base class every screen extends.
-- `gui/widgets.py`: shared colors, fonts, text drawing, and reusable widgets such as `Button`.
-- `gui/menu_scene.py`: the main menu screen.
+- `gui/widgets.py`: shared colors, fonts, text drawing, and reusable widgets (`Button`, `TextInput`, `Toast`, `MessageLog`, panels, and health/XP bars).
+- `gui/menu_scene.py`: the main menu (New Game, Load Game, Quit) and the screen for entering your name.
+- `gui/town_scene.py`: the town screen with your stats and the Battle, Shop, Inventory, Save Game, and Quit buttons.
+- `gui/battle_scene.py`: the battle screen with both fighters, health bars, action buttons (or keys 1-3), the message log, and the item menu.
+- `gui/game_over_scene.py`: the screen shown when you are defeated.
 
 Game logic modules never print or read input: they change the game state and return the messages to show. Only `ui.py`, `main.py`, and the `gui` folder talk to the player.
 - `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
