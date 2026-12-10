@@ -4,6 +4,7 @@ import pygame
 from battle import Battle
 from gui.app import HEIGHT, WIDTH, Scene
 from gui.game_over_scene import GameOverScene
+from items import group_items
 from gui.widgets import (ERROR_COLOR, MUTED_TEXT_COLOR, SUCCESS_COLOR, TEXT_COLOR, TITLE_COLOR,
                          Button, MessageLog, draw_bar, draw_panel, draw_text, health_color)
 
@@ -185,26 +186,18 @@ class ItemMenu:
     def __init__(self, scene):
         self.scene = scene
 
-        # Group items by name and remember where the first one of each is in the inventory
-        groups = {}
-        for index, item in enumerate(scene.player.inventory.items):
-            if item.name not in groups:
-                groups[item.name] = {"index": index, "item": item, "count": 0}
-            groups[item.name]["count"] += 1
-        self.groups = list(groups.values())
+        self.groups = group_items(scene.player.inventory.items)
 
         height = 120 + len(self.groups) * self.ROW_HEIGHT + 70
         self.rect = pygame.Rect(0, 0, 680, height)
         self.rect.center = (WIDTH // 2, HEIGHT // 2)
 
         self.buttons = []
-        for row, group in enumerate(self.groups):
-            label = group["item"].name
-            if group["count"] > 1:
-                label += f" x{group['count']}"
+        for row, (index, item, count) in enumerate(self.groups):
+            label = item.name if count == 1 else f"{item.name} x{count}"
             top = self.rect.y + 90 + row * self.ROW_HEIGHT
             self.buttons.append(Button((self.rect.x + 30, top, 270, 50), label,
-                                       lambda index=group["index"]: scene.use_item(index), "small"))
+                                       lambda index=index: scene.use_item(index), "small"))
 
         self.cancel_button = Button((self.rect.centerx - 100, self.rect.bottom - 70, 200, 50),
                                     "Cancel", self.close, "small")
@@ -228,9 +221,9 @@ class ItemMenu:
         draw_panel(screen, self.rect)
         draw_text(screen, "Choose an item", (self.rect.centerx, self.rect.y + 45), "large",
                   TITLE_COLOR, anchor="center")
-        for button, group in zip(self.buttons, self.groups):
+        for button, (_, item, _) in zip(self.buttons, self.groups):
             button.draw(screen)
-            draw_text(screen, group["item"].description,
+            draw_text(screen, item.description,
                       (button.rect.right + 20, button.rect.centery), "small",
                       MUTED_TEXT_COLOR, anchor="midleft")
         self.cancel_button.draw(screen)

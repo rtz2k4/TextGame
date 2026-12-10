@@ -2,6 +2,8 @@
 from enemy import pick_enemy
 from gui.app import HEIGHT, WIDTH, Scene
 from gui.battle_scene import BattleScene
+from gui.inventory_scene import InventoryScene
+from gui.shop_scene import ShopScene
 from gui.widgets import (ERROR_COLOR, MUTED_TEXT_COLOR, SUCCESS_COLOR, TITLE_COLOR, XP_COLOR,
                          Button, Toast, draw_bar, draw_panel, draw_text, health_color)
 from save import SAVE_FILE, save_game
@@ -38,10 +40,10 @@ class TownScene(Scene):
         self.app.change_scene(BattleScene(self.app, self.player, enemy, town=self))
 
     def shop(self):
-        self.toast.show("The shop comes in step 6.", MUTED_TEXT_COLOR)
+        self.app.change_scene(ShopScene(self.app, self.player, town=self))
 
     def inventory(self):
-        self.toast.show("The inventory comes in step 6.", MUTED_TEXT_COLOR)
+        self.app.change_scene(InventoryScene(self.app, self.player, town=self))
 
     def save(self):
         try:

@@ -67,6 +67,21 @@ def use_inventory_item(player, index, battle_effects=None):
     return used, messages
 
 
+def group_items(items):
+    """Group items with the same name. Return a list of (index, item, count).
+
+    Groups keep the order in which each name first appears. index points to the last item
+    of the group, so using it does not change that order.
+    """
+    groups = {}
+    for index, item in enumerate(items):
+        if item.name not in groups:
+            groups[item.name] = [index, item, 0]
+        groups[item.name][0] = index
+        groups[item.name][2] += 1
+    return [tuple(group) for group in groups.values()]
+
+
 def win_item(items):
     rand_num = random.random()
     cumulative_probability = 0

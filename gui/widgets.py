@@ -15,6 +15,14 @@ HEALTH_HIGH_COLOR = (90, 190, 110)
 HEALTH_MID_COLOR = (225, 185, 70)
 HEALTH_LOW_COLOR = (215, 85, 85)
 XP_COLOR = (90, 140, 230)
+COIN_COLOR = (235, 200, 90)
+
+RARITY_COLORS = {
+    "Common": (170, 175, 185),
+    "Rare": (90, 150, 240),
+    "Epic": (175, 110, 230),
+    "Legendary": (240, 170, 60),
+}
 
 BUTTON_COLOR = (52, 58, 82)
 BUTTON_HOVER_COLOR = (72, 82, 118)
@@ -89,6 +97,20 @@ def draw_bar(screen, rect, value, max_value, color, label=""):
     pygame.draw.rect(screen, PANEL_BORDER_COLOR, rect, width=2, border_radius=6)
     if label:
         draw_text(screen, label, rect.center, "small", anchor="center")
+
+
+def draw_player_summary(screen, player, rect):
+    """A one-line panel with the player's coins, attack, defense and health."""
+    rect = pygame.Rect(rect)
+    draw_panel(screen, rect)
+    y = rect.centery
+    draw_text(screen, f"Coins {player.coins}", (rect.x + 24, y), color=COIN_COLOR, anchor="midleft")
+    draw_text(screen, f"Attack {player.attack}", (rect.x + 200, y), "small", anchor="midleft")
+    draw_text(screen, f"Defense {player.defense}", (rect.x + 330, y), "small", anchor="midleft")
+    draw_text(screen, "HP", (rect.right - 340, y), "small", MUTED_TEXT_COLOR, anchor="midleft")
+    draw_bar(screen, (rect.right - 300, y - 13, 276, 26), player.health, player.max_health,
+             health_color(player.health, player.max_health),
+             f"{player.health} / {player.max_health}")
 
 
 class Toast:

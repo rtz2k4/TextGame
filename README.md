@@ -74,6 +74,8 @@ Winning battles grants experience. Leveling up increases maximum health, attack,
 - `gui/town_scene.py`: the town screen with your stats and the Battle, Shop, Inventory, Save Game, and Quit buttons.
 - `gui/battle_scene.py`: the battle screen with both fighters, health bars, action buttons (or keys 1-3), the message log, and the item menu.
 - `gui/game_over_scene.py`: the screen shown when you are defeated.
+- `gui/shop_scene.py`: the shop, where you buy upgrades and potions.
+- `gui/inventory_scene.py`: the inventory outside battle, with items grouped by name.
 
 Game logic modules never print or read input: they change the game state and return the messages to show. Only `ui.py`, `main.py`, and the `gui` folder talk to the player.
 - `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
