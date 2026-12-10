@@ -1,4 +1,9 @@
+import random
+
 from items import use_inventory_item, win_item
+
+CRIT_CHANCE = 0.10
+CRIT_MULTIPLIER = 2
 
 
 class Battle:
@@ -15,8 +20,13 @@ class Battle:
 
     def attack(self):
         damage = max(0, self.player.attack + self.effects["attack_bonus"] - self.enemy.defense)
+        if random.random() < CRIT_CHANCE:
+            damage *= CRIT_MULTIPLIER
+            messages = [f"Critical hit! {self.player.name} attacks {self.enemy.name} "
+                        f"and deals {damage} damage!"]
+        else:
+            messages = [f"{self.player.name} attacks {self.enemy.name} and deals {damage} damage!"]
         self.enemy.health -= damage
-        messages = [f"{self.player.name} attacks {self.enemy.name} and deals {damage} damage!"]
         return messages + self.enemy_turn()
 
     def defend(self):
