@@ -5,7 +5,12 @@ A small, turn-based role-playing game played in the terminal. Fight monsters, ea
 ## Requirements
 
 - Python 3
-- No third-party packages are required
+- The terminal version needs no third-party packages
+- The graphical version (in progress) needs `pygame`. Install it with:
+
+```bash
+pip install -r requirements.txt
+```
 
 ## Run the game
 
@@ -21,7 +26,13 @@ On Windows, you can also use:
 py main.py
 ```
 
-Keep all `.py` files, `enemies.json`, and `battle_items.json` together, and run the command from the project directory.
+Keep all `.py` files, the `gui` folder, `enemies.json`, and `battle_items.json` together, and run the command from the project directory.
+
+To start the graphical version (in progress, needs `pygame`), run:
+
+```bash
+python main_gui.py
+```
 
 ## Gameplay
 
@@ -56,7 +67,10 @@ Winning battles grants experience. Leveling up increases maximum health, attack,
 - `shop.py`: shop items and buying.
 - `save.py`: saving and loading the game.
 - `utils.py`: JSON loading.
+- `main_gui.py`: entry point for the graphical version.
+- `gui/app.py`: the pygame window, the main loop, and the `Scene` base class every screen extends.
+- `gui/menu_scene.py`: the main menu screen.
 
-Game logic modules never print or read input: they change the game state and return the messages to show. Only `ui.py` and `main.py` talk to the player.
+Game logic modules never print or read input: they change the game state and return the messages to show. Only `ui.py`, `main.py`, and the `gui` folder talk to the player.
 - `enemies.json`: enemy stats, difficulty tiers, and minimum levels.
 - `battle_items.json`: item descriptions, effects, values, and drop probabilities.

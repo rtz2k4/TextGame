@@ -6,6 +6,16 @@ LEVEL_UP_HEALTH = 10
 LEVEL_UP_ATTACK = 5
 LEVEL_UP_DEFENSE = 2
 
+# Stats every new player starts with
+STARTING_STATS = {
+    "level": 1,
+    "experience": 0,
+    "max_health": 50,
+    "attack": 12,
+    "defense": 5,
+    "coins": 50,
+}
+
 
 class Player:
     def __init__(self, name, level, experience, max_health, attack, defense, coins):
@@ -53,3 +63,11 @@ class Player:
             return []
         return [f"\nLevel Up! {self.name} gained {levels_gained} level(s) "
                 f"and is now level {self.level}."]
+
+
+def create_player(name):
+    """Create a new level 1 player. Raise ValueError if the name is empty."""
+    name = name.strip()
+    if not name:
+        raise ValueError("Your name cannot be empty.")
+    return Player(name=name, **STARTING_STATS)

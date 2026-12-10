@@ -1,6 +1,6 @@
 from enemy import load_enemies, pick_enemy
 from items import load_items
-from player import Player
+from player import create_player
 from save import SAVE_FILE, SaveError, load_game, save_game
 from ui import inventory_menu, print_slow, run_battle, show_stats, visit_shop
 
@@ -12,8 +12,11 @@ def start_menu():
         print("2. Load Game")
         choice = input("Choose an option: ")
         if choice == "1":
-            player_name = input("Enter your name: ")
-            return Player(name=player_name, level=1, experience=0, max_health=50, attack=12, defense=5, coins=50)
+            while True:
+                try:
+                    return create_player(input("Enter your name: "))
+                except ValueError as error:
+                    print_slow(str(error))
         if choice == "2":
             try:
                 return load_game()
